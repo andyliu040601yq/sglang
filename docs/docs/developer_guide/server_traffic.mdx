@@ -262,7 +262,11 @@ Each entry is `KEY:VALUE` in milliseconds, with `KEY` one of `ttft`, `tpot`, `e2
 
 - Request goodput (req/s): good requests per second
 - SLO attainment (%): good requests over all requests sent, so failed requests count as misses
-- One attainment line per listed SLO, which shows which SLO is the binding one
+- One attainment line per listed SLO
+- When requests miss the targets, counts grouped by the exact set of missed SLOs.
+  For example, with all three targets enabled, `TTFT+TPOT only` counts requests
+  that missed both targets but met E2EL. Failed requests are counted separately.
+  Each request contributes to exactly one group or meets all targets.
 
 Sweeping `--request-rate` and reading goodput gives the highest rate the deployment sustains within its SLOs: throughput keeps rising or flattens under overload, goodput peaks and then falls.
 
@@ -287,7 +291,7 @@ When `--output-file` is set, one JSON object is appended per run. Base fields:
 - Duration and totals: completed, total_input_tokens, total_output_tokens, retokenized totals
 - Throughputs and latency statistics as printed in the console
 - `accept_length` when available (sglang)
-- `goodput_slos_ms`, `request_goodput`, `slo_attainment`, `slo_attainment_by_metric` when `--goodput` is given
+- `goodput_slos_ms`, `request_goodput`, `slo_attainment`, `slo_attainment_by_metric`, `slo_violation_counts` (nonzero groups such as `{"ttft+tpot": 2}`), and `failed_requests` when `--goodput` is given
 - `steady_state` when `--steady-state-concurrency-ratio` is given
 
 With `--output-details`, an extended object also includes arrays:
