@@ -24,6 +24,15 @@ class GPUState:
 
     capacity_aborts: List[SimRequest] = field(default_factory=list)
     completed_requests: int = 0
+    _executed_batch_size: Optional[int] = field(
+        default=None, init=False, repr=False, compare=False
+    )
+
+    def executed_batch_size(self) -> int:
+        """Return the last executed batch, or the current batch before the first step."""
+        if self._executed_batch_size is None:
+            return self.batch_size()
+        return self._executed_batch_size
 
     def batch_size(self) -> int:
         return len(self.running_requests)
@@ -55,6 +64,7 @@ class GPUState:
         self.pending_requests.insert(0, req)
 
     def execute_step(self) -> None:
+        self._executed_batch_size = self.batch_size()
         for req in self.running_requests:
             req.decoded_tokens += 1
         batch_size = len(self.running_requests)
